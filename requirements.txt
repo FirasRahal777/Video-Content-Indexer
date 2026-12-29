@@ -1,5 +1,3 @@
 opencv-python
 pytesseract
-pillow
-speechrecognition
-pydub
+vosk

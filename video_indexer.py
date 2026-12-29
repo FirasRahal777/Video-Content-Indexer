@@ -3,14 +3,13 @@
 
 
 import cv2, os, json, pytesseract, wave, subprocess, sys
-from moviepy.editor import VideoFileClip
 from vosk import Model, KaldiRecognizer
 
 
 VIDEO_PATH = os.path.join("input", "your_video.mp4")
 AUDIO_INTERVAL = 30
-TESSERACT_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-VOSK_MODEL_PATH = r"C:\models\vosk-model-small-en-us-0.15"
+TESSERACT_PATH = os.getenv("TESSERACT_PATH", "tesseract")
+VOSK_MODEL_PATH = os.getenv("VOSK_MODEL_PATH", "vosk-model-small-en-us-0.15")
 DEFAULT_FPS = 25
 
 def is_garbage(text): return len(''.join(c for c in text if c.isalnum())) < 3
@@ -35,8 +34,9 @@ def extract_frames(video_path, output_folder="frames"):
             frames.append((frame_num/fps, path))
         frame_num += 1
     
+    resolution = f"{int(cap.get(3))}x{int(cap.get(4))}"
     cap.release()
-    return frames, frame_num/fps, frame_num, fps, f"{int(cap.get(3))}x{int(cap.get(4))}"
+    return frames, frame_num/fps, frame_num, fps, resolution
 
 def extract_text(frames):
     return [{"timestamp": t, "frame_path": p, "text": pytesseract.image_to_string(p).strip() or "[No text]"} 
